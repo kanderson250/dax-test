@@ -20,6 +20,9 @@ import software.amazon.dax.ClusterDaxAsyncClient;
 import software.amazon.dax.Configuration;
 
 public class TryDax {
+    private static final int SORT_KEY_MAX = 4;
+    private static final int PARTITION_KEY_MAX = 20;
+
     public static void main(String[] args) throws Exception {
         DynamoDbAsyncClient ddbClient = DynamoDbAsyncClient.builder()
                 .build();
@@ -39,7 +42,7 @@ public class TryDax {
         createTable(tableName, ddbClient);
 
         System.out.println("Populating table...");
-        writeData(tableName, ddbClient, 100, 10);
+        writeData(tableName, ddbClient, PARTITION_KEY_MAX, SORT_KEY_MAX);
 
         DynamoDbAsyncClient testClient = null;
         if (daxClient != null) {
@@ -67,9 +70,9 @@ public class TryDax {
     @Trace(dispatcher = true)
     private static void doAllTheThings(DynamoDbAsyncClient testClient,
                                 String tableName) {
-        getItemTest(tableName, testClient, 100, 10, 5);
+        getItemTest(tableName, testClient, PARTITION_KEY_MAX, SORT_KEY_MAX, 3);
 
-        queryTest(tableName, testClient, 100, 2, 9, 5);
+        queryTest(tableName, testClient, PARTITION_KEY_MAX, 2, 4, 3);
     }
 
     private static void createTable(String tableName, DynamoDbAsyncClient client) {
